@@ -1,0 +1,946 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PowerShell Prompt Library - Documentation & User Guide</title>
+  <meta name="description" content="A comprehensive user guide and detailed technical documentation for the zero-dependency, high-performance PowerShell prompt management library.">
+  
+  <!-- Modern Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500&family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    /* Premium CSS Variables & Reset */
+    :root {
+      --bg-base: hsl(224, 71%, 4%);
+      --bg-surface: hsl(222, 47%, 7%);
+      --bg-card: hsl(223, 47%, 11%);
+      --border-color: hsla(220, 20%, 25%, 0.4);
+      --border-glow: hsla(180, 100%, 50%, 0.15);
+      
+      --color-text: hsl(210, 40%, 98%);
+      --color-text-muted: hsl(215, 20%, 65%);
+      --color-text-darker: hsl(215, 15%, 50%);
+      
+      --primary: hsl(180, 100%, 50%);
+      --primary-hover: hsl(175, 100%, 40%);
+      --primary-gradient: linear-gradient(135deg, hsl(180, 100%, 50%) 0%, hsl(210, 100%, 50%) 100%);
+      --success: hsl(142, 70%, 50%);
+      --warning: hsl(38, 92%, 50%);
+      
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: 'Fira Code', 'Courier New', Courier, monospace;
+      --shadow-lg: 0 10px 30px -10px rgba(0, 0, 0, 0.7);
+      --transition-fast: 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background-color: var(--bg-base);
+      color: var(--color-text);
+      font-family: var(--font-sans);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* Ambient Background Glows */
+    body::before {
+      content: '';
+      position: absolute;
+      top: -10%;
+      left: 10%;
+      width: 40vw;
+      height: 40vw;
+      border-radius: 50%;
+      background: radial-gradient(circle, hsla(180, 100%, 50%, 0.08) 0%, transparent 70%);
+      z-index: -1;
+      pointer-events: none;
+    }
+
+    body::after {
+      content: '';
+      position: absolute;
+      bottom: 10%;
+      right: 5%;
+      width: 50vw;
+      height: 50vw;
+      border-radius: 50%;
+      background: radial-gradient(circle, hsla(210, 100%, 50%, 0.05) 0%, transparent 70%);
+      z-index: -1;
+      pointer-events: none;
+    }
+
+    /* Layout Structure */
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 2rem;
+      display: grid;
+      grid-template-columns: 280px minmax(0, 1fr);
+      gap: 3rem;
+    }
+
+    /* Header & Hero Area */
+    header {
+      background: linear-gradient(180deg, var(--bg-surface) 0%, transparent 100%);
+      border-bottom: 1px solid var(--border-color);
+      padding: 4rem 0 3rem 0;
+      margin-bottom: 3rem;
+    }
+
+    .hero-content {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 2rem;
+      position: relative;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: rgba(180, 255, 255, 0.08);
+      border: 1px solid rgba(180, 255, 255, 0.15);
+      color: var(--primary);
+      padding: 0.4rem 1rem;
+      border-radius: 100px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      margin-bottom: 1.5rem;
+    }
+
+    .badge-icon {
+      width: 8px;
+      height: 8px;
+      background-color: var(--primary);
+      border-radius: 50%;
+      box-shadow: 0 0 8px var(--primary);
+    }
+
+    h1 {
+      font-size: 3rem;
+      font-weight: 800;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      margin-bottom: 1rem;
+      background: var(--primary-gradient);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero-subtitle {
+      font-size: 1.25rem;
+      color: var(--color-text-muted);
+      max-width: 800px;
+      font-weight: 300;
+    }
+
+    /* Sticky Sidebar Navigation */
+    aside {
+      position: sticky;
+      top: 2rem;
+      height: calc(100vh - 4rem);
+      overflow-y: auto;
+      padding-right: 1rem;
+    }
+
+    .sidebar-title {
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--color-text-darker);
+      margin-bottom: 1rem;
+      padding-left: 0.75rem;
+    }
+
+    .sidebar-menu {
+      list-style: none;
+      margin-bottom: 2rem;
+    }
+
+    .sidebar-menu li {
+      margin-bottom: 0.4rem;
+    }
+
+    .sidebar-menu a {
+      display: flex;
+      align-items: center;
+      padding: 0.6rem 0.75rem;
+      color: var(--color-text-muted);
+      text-decoration: none;
+      font-size: 0.95rem;
+      border-radius: 6px;
+      transition: var(--transition-fast);
+      border-left: 2px solid transparent;
+    }
+
+    .sidebar-menu a:hover {
+      background-color: rgba(255, 255, 255, 0.03);
+      color: var(--color-text);
+      padding-left: 1rem;
+    }
+
+    .sidebar-menu a.active {
+      background-color: rgba(180, 255, 255, 0.04);
+      color: var(--primary);
+      border-left-color: var(--primary);
+      font-weight: 500;
+    }
+
+    /* Main Content Styling */
+    main {
+      padding-bottom: 6rem;
+      min-width: 0;
+    }
+
+    section {
+      margin-bottom: 5rem;
+      scroll-margin-top: 3rem;
+    }
+
+    h2 {
+      font-size: 2rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      margin-bottom: 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    h2::before {
+      content: '';
+      display: inline-block;
+      width: 4px;
+      height: 1.5rem;
+      background: var(--primary-gradient);
+      border-radius: 2px;
+    }
+
+    h3 {
+      font-size: 1.35rem;
+      font-weight: 600;
+      margin: 2.5rem 0 1rem 0;
+      color: var(--color-text);
+    }
+
+    p {
+      color: var(--color-text-muted);
+      margin-bottom: 1.25rem;
+      font-size: 1.05rem;
+    }
+
+    a.inline-link {
+      color: var(--primary);
+      text-decoration: none;
+      border-bottom: 1px dotted var(--primary);
+      transition: var(--transition-fast);
+    }
+
+    a.inline-link:hover {
+      color: var(--color-text);
+      border-bottom-color: var(--color-text);
+    }
+
+    /* Alerts */
+    .alert {
+      padding: 1.25rem 1.5rem;
+      border-radius: 8px;
+      margin: 1.5rem 0;
+      display: flex;
+      gap: 1rem;
+      border: 1px solid transparent;
+    }
+
+    .alert-info {
+      background-color: rgba(0, 191, 255, 0.05);
+      border-color: rgba(0, 191, 255, 0.2);
+      color: hsl(200, 100%, 75%);
+    }
+
+    .alert-warning {
+      background-color: rgba(255, 165, 0, 0.05);
+      border-color: rgba(255, 165, 0, 0.2);
+      color: hsl(38, 100%, 70%);
+    }
+
+    .alert-icon {
+      font-size: 1.25rem;
+      line-height: 1;
+    }
+
+    .alert-content p {
+      color: inherit;
+      margin-bottom: 0;
+      font-size: 0.95rem;
+    }
+
+    /* Cards & Features Grid */
+    .feature-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1.5rem;
+      margin: 2rem 0;
+    }
+
+    .card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 1.75rem;
+      transition: var(--transition-fast);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: radial-gradient(circle at 50% 0%, rgba(180, 255, 255, 0.05) 0%, transparent 60%);
+      opacity: 0;
+      transition: var(--transition-fast);
+      pointer-events: none;
+    }
+
+    .card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(180, 255, 255, 0.3);
+      box-shadow: var(--shadow-lg), 0 0 15px var(--border-glow);
+    }
+
+    .card:hover::after {
+      opacity: 1;
+    }
+
+    .card-title {
+      font-size: 1.15rem;
+      font-weight: 600;
+      margin-bottom: 0.75rem;
+      color: var(--color-text);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .card-title svg {
+      color: var(--primary);
+    }
+
+    .card-desc {
+      font-size: 0.95rem;
+      color: var(--color-text-muted);
+      margin-bottom: 0;
+    }
+
+    /* Code Blocks & Copy Widget */
+    .code-container {
+      position: relative;
+      margin: 1.5rem 0;
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .code-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.5rem 1rem;
+      background-color: rgba(0, 0, 0, 0.3);
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .code-lang {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      color: var(--color-text-darker);
+      font-family: var(--font-mono);
+    }
+
+    .btn-copy {
+      background: transparent;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: var(--color-text-muted);
+      font-family: var(--font-sans);
+      font-size: 0.75rem;
+      padding: 0.25rem 0.6rem;
+      border-radius: 4px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 0.25rem;
+      transition: var(--transition-fast);
+    }
+
+    .btn-copy:hover {
+      background-color: rgba(255, 255, 255, 0.05);
+      color: var(--color-text);
+      border-color: rgba(255, 255, 255, 0.3);
+    }
+
+    .btn-copy.copied {
+      background-color: rgba(142, 255, 142, 0.15);
+      color: var(--success);
+      border-color: rgba(142, 255, 142, 0.3);
+    }
+
+    pre {
+      padding: 1.25rem;
+      overflow-x: auto;
+      font-family: var(--font-mono);
+      font-size: 0.9rem;
+      color: hsl(207, 95%, 85%);
+      line-height: 1.5;
+    }
+
+    code {
+      font-family: var(--font-mono);
+      background-color: rgba(255, 255, 255, 0.05);
+      color: hsl(180, 100%, 75%);
+      padding: 0.2rem 0.4rem;
+      border-radius: 4px;
+      font-size: 0.9em;
+    }
+
+    pre code {
+      background-color: transparent;
+      color: inherit;
+      padding: 0;
+      border-radius: 0;
+      font-size: inherit;
+    }
+
+    /* Steps list */
+    ol.steps {
+      list-style-type: none;
+      counter-reset: steps-counter;
+      margin: 2rem 0;
+    }
+
+    ol.steps li {
+      counter-increment: steps-counter;
+      position: relative;
+      padding-left: 3.5rem;
+      margin-bottom: 2rem;
+    }
+
+    ol.steps li::before {
+      content: counter(steps-counter);
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 2.25rem;
+      height: 2.25rem;
+      background: var(--bg-card);
+      border: 1px solid var(--primary);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--primary);
+      box-shadow: 0 0 10px rgba(180, 255, 255, 0.1);
+    }
+
+    /* Footer styling */
+    footer {
+      border-top: 1px solid var(--border-color);
+      padding: 3rem 0;
+      margin-top: 6rem;
+      background-color: var(--bg-surface);
+      color: var(--color-text-darker);
+      font-size: 0.9rem;
+    }
+
+    .footer-content {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* Responsive Design */
+    @media (max-width: 968px) {
+      .container {
+        grid-template-columns: 1fr;
+      }
+      
+      aside {
+        position: static;
+        height: auto;
+        padding-right: 0;
+        margin-bottom: 2rem;
+        border-bottom: 1px solid var(--border-color);
+        padding-bottom: 1rem;
+      }
+
+      aside ul {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+      }
+
+      aside li {
+        margin-bottom: 0;
+      }
+      
+      h1 {
+        font-size: 2.25rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Hero Header -->
+  <header>
+    <div class="hero-content">
+      <div class="badge">
+        <span class="badge-icon"></span>
+        PowerShell 7+ Native
+      </div>
+      <h1 id="title-main">PromptLibrary.ps1</h1>
+      <div class="hero-subtitle">Zero-dependency, high-performance local prompt management optimized for Windows Terminal Quake Mode.</div>
+    </div>
+  </header>
+
+  <!-- Navigation and Content Layout -->
+  <div class="container">
+    
+    <!-- Sidebar Navigation -->
+    <aside>
+      <div class="sidebar-title">User Guide</div>
+      <ul class="sidebar-menu">
+        <li><a href="#quickstart" class="active">Quick Start Guide</a></li>
+        <li><a href="#quake-mode">Quake Mode Flow</a></li>
+        <li><a href="#features">Key Features</a></li>
+      </ul>
+      
+      <div class="sidebar-title">Detailed Docs</div>
+      <ul class="sidebar-menu">
+        <li><a href="#architecture">Architecture</a></li>
+        <li><a href="#schema">Prompt Schema</a></li>
+        <li><a href="#commands">Command Reference</a></li>
+        <li><a href="#troubleshooting">Troubleshooting</a></li>
+      </ul>
+    </aside>
+
+    <!-- Main Documentation Column -->
+    <main>
+      
+      <!-- ========================================== -->
+      <!-- PART 1: USER GUIDE -->
+      <!-- ========================================== -->
+      
+      <section id="quickstart">
+        <h2>Quick Start Guide</h2>
+        <p>Get up and running with the prompt library in less than 2 minutes. The script has zero dependencies and seeds itself with a sample prompt on first run.</p>
+        
+        <ol class="steps">
+          <li>
+            <h3>Clone or Copy the Script</h3>
+            <p>Ensure that the <code id="ref-script-file">PromptLibrary.ps1</code> file is saved to your local drive. In this workspace, it resides at:</p>
+            <div class="code-container">
+              <div class="code-header">
+                <span class="code-lang">Path</span>
+                <button class="btn-copy" onclick="copyCode(this)">Copy</button>
+              </div>
+              <pre><code>c:\Work\AGproject\PromptLibrary\PromptLibrary.ps1</code></pre>
+            </div>
+          </li>
+          
+          <li>
+            <h3>Configure Your PowerShell Profile</h3>
+            <p>To access the library instantly from any terminal session, dot-source it in your profile. Run this command inside your terminal to automatically append it:</p>
+            <div class="code-container">
+              <div class="code-header">
+                <span class="code-lang">PowerShell</span>
+                <button class="btn-copy" onclick="copyCode(this)">Copy</button>
+              </div>
+              <pre><code>Add-Content -Path $PROFILE -Value '`n. "c:\Work\AGproject\PromptLibrary\PromptLibrary.ps1"'</code></pre>
+            </div>
+            <p>Then, reload your profile in the current session:</p>
+            <div class="code-container">
+              <div class="code-header">
+                <span class="code-lang">PowerShell</span>
+                <button class="btn-copy" onclick="copyCode(this)">Copy</button>
+              </div>
+              <pre><code>. $PROFILE</code></pre>
+            </div>
+          </li>
+          
+          <li>
+            <h3>Run Your First Command</h3>
+            <p>The script binds the short shell alias <code>pl</code> directly to <code id="ref-invoke-prompt">Invoke-Prompt</code>. Run it without parameters to trigger the fuzzy search:</p>
+            <div class="code-container">
+              <div class="code-header">
+                <span class="code-lang">PowerShell</span>
+                <button class="btn-copy" onclick="copyCode(this)">Copy</button>
+              </div>
+              <pre><code>pl</code></pre>
+            </div>
+            <p>You can also create a new prompt template or edit an existing one instantly via simple switches:</p>
+            <div class="code-container">
+              <div class="code-header">
+                <span class="code-lang">PowerShell</span>
+                <button class="btn-copy" onclick="copyCode(this)">Copy</button>
+              </div>
+              <pre><code>pl -New "git-commit"   # Creates a stub and opens in editor
+pl -Edit               # Selects a prompt and opens in editor</code></pre>
+            </div>
+            <p>Or execute directly with inline parameters:</p>
+            <div class="code-container">
+              <div class="code-header">
+                <span class="code-lang">PowerShell</span>
+                <button class="btn-copy" onclick="copyCode(this)">Copy</button>
+              </div>
+              <pre><code>pl -Name qa-triage -Variables @{ BatchSize = 10; TargetTier = 'Engineering' }</code></pre>
+            </div>
+          </li>
+        </ol>
+      </section>
+ 
+      <section id="quake-mode">
+        <h2>Quake Mode Integration</h2>
+        <p>Windows Terminal's Quake Mode (summoned globally via <code>Win + `</code>) creates a drop-down terminal pane. This script is fully optimized to live inside that environment:</p>
+        
+        <div class="feature-grid">
+          <div class="card">
+            <div class="card-title">
+              <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+              Minimal Keystrokes
+            </div>
+            <p class="card-desc">Binding to the two-character alias <code>pl</code> means you can open Quake Mode, type <code>pl</code>, search, and hit enter to copy in seconds.</p>
+          </div>
+          
+          <div class="card">
+            <div class="card-title">
+              <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+              In-CLI Fuzzy Finding
+            </div>
+            <p class="card-desc">If <code>fzf</code> is installed, the search matches directly inside the terminal console window, keeping keyboard focus inside the drop-down panel.</p>
+          </div>
+          
+          <div class="card">
+            <div class="card-title">
+              <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3"/></svg>
+              Instant Clipboard Copy
+            </div>
+            <p class="card-desc">Once resolved, the prompt is copied straight to the clipboard so you can immediately paste it (e.g. <code>Ctrl + V</code>) into your browser or chatbot.</p>
+          </div>
+        </div>
+
+        <h3>Search Finders: FZF vs. Out-GridView</h3>
+        <p>The library dynamically selects the best available search finder on your system. Below is a comparison of the lookup modes:</p>
+        
+        <div class="feature-grid">
+          <div class="card" style="border-left: 3px solid var(--primary);">
+            <div class="card-title">
+              <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+              FZF (Highly Recommended)
+            </div>
+             <p class="card-desc">
+              <strong>Pros:</strong> Zero popup windows, keeping your cursor and focus entirely within the drop-down Quake console. Supports full-text indexing (searches keywords directly inside prompt templates) and renders a live, scrollable, wrapped preview panel.<br>
+              <strong>Cons:</strong> Requires installing the <code>fzf</code> binary. Install instantly on Windows via Winget: <code>winget install junegunn.fzf</code>
+            </p>
+          </div>
+          
+          <div class="card">
+            <div class="card-title">
+              <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+              Out-GridView (Native Fallback)
+            </div>
+            <p class="card-desc">
+              <strong>Pros:</strong> Available out-of-the-box on Windows PowerShell hosts with no installations required.<br>
+              <strong>Cons:</strong> Spawns an external Win32 GUI window that steals focus from your Terminal, has zero body text indexing, and does not support templates preview.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section id="features">
+        <h2>Key Features</h2>
+        <p>Why this library is uniquely optimized for system administrators and prompt engineers:</p>
+        
+        <div class="card" style="margin-bottom: 1.5rem;">
+          <div class="card-title">
+            <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+            Absolutely Zero External Dependencies
+          </div>
+          <p class="card-desc">No external YAML or JSON parsing modules are required. The script extracts headers using raw text parsing and leverages native <code>ConvertFrom-Json</code> and .NET base library classes (<code>[System.IO.File]</code>, <code>[System.Text.RegularExpressions.Regex]</code>) directly under the hood.</p>
+        </div>
+
+        <div class="card" style="margin-bottom: 1.5rem;">
+          <div class="card-title">
+            <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M8 9l3 3-3 3m5 0h3M5 20h14a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+            Interactive Missing Variable Resolver
+          </div>
+          <p class="card-desc">If a prompt declares variables but they are omitted in the <code>-Variables</code> hashtable, the script queries them interactively, prompting you with stylized, colorized CLI fields to provide values line-by-line.</p>
+        </div>
+
+        <div class="card" style="margin-bottom: 1.5rem;">
+          <div class="card-title">
+            <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/></svg>
+            Native Shell Tab-Completion
+          </div>
+          <p class="card-desc">Type <code>pl qa-[Tab]</code> to autocomplete prompt names natively. If a valid name is tab-completed or specified directly, the script skips the fuzzy finder and immediately begins processing variables.</p>
+        </div>
+
+        <div class="card" style="margin-bottom: 1.5rem;">
+          <div class="card-title">
+            <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3"/></svg>
+            Automated Clipboard Harvesting (@CLIPBOARD)
+          </div>
+          <p class="card-desc">Map any prompt variable's default value to the special token <code>"@CLIPBOARD"</code>. The library will automatically ingest the current clipboard contents (via <code>Get-Clipboard -Raw</code>) and skip prompting for that variable.</p>
+        </div>
+
+        <div class="card" style="margin-bottom: 1.5rem;">
+          <div class="card-title">
+            <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16m-7 6h7"/></svg>
+            Combined-Field Full-Text FZF Search Engine
+          </div>
+          <p class="card-desc">Fuzzy search via <code>fzf</code> indexes the prompt name, description, and flattened template body. By merging the body text directly into the description field (Column 3) separated by standard double dashes (<code>--</code>), you can search keywords within the template body seamlessly. Visual display remains clean and minimal by rendering only the Name and Description columns (using <code>--with-nth</code>), while the background preview utilizes literal path single-quote wrappers for space-safe execution. It also supports keybindings (<code>Ctrl + Up</code> and <code>Ctrl + Down</code>) to navigate the preview panel smoothly with text wrapping enabled.</p>
+        </div>
+
+        <div class="card" style="margin-bottom: 1.5rem;">
+          <div class="card-title">
+            <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7V4m0 0L8 8m4-4l4 4"/></svg>
+            Single-Enter Variable Input Engine
+          </div>
+          <p class="card-desc">Bypasses slow multi-line looping inputs. Variables ending in <code>_clip</code>, <code>_log</code>, <code>_block</code>, or <code>_lines</code> activate <strong>Data Dump Mode</strong>, allowing you to copy a heavy payload to your clipboard and press <code>ENTER</code> once to pull it instantly. Standard variables support single-Enter inputs with fallback defaults.</p>
+        </div>
+      </section>
+
+      <!-- ========================================== -->
+      <!-- PART 2: DETAILED DOCS -->
+      <!-- ========================================== -->
+
+      <section id="architecture">
+        <h2>Architecture & Directory Structure</h2>
+        <p>The library maintains a clean partition between the automation script and the flat markdown prompt files. By default, it operates on a standard configuration path:</p>
+        
+        <div class="code-container">
+          <div class="code-header">
+            <span class="code-lang">Directory Map</span>
+          </div>
+          <pre><code>$HOME/ (C:/Users/&lt;Username&gt;/)
+  └── .config/
+      └── prompts/              &lt;-- Default Library Folder (Created Automatically)
+          ├── qa-triage.md      &lt;-- Seeding prompt template
+          ├── git-commit.md     &lt;-- User template 1
+          └── email-draft.md    &lt;-- User template 2</code></pre>
+        </div>
+
+        <p>Every time the module parses a file, it returns a <code>[PSCustomObject]</code> with three distinct properties:</p>
+        <ul>
+          <li><strong>Metadata</strong>: An object representation of the JSON frontmatter header.</li>
+          <li><strong>Body</strong>: The raw template text below the closing <code>---</code> line.</li>
+          <li><strong>FilePath</strong>: The absolute path to the parsed <code>.md</code> file.</li>
+        </ul>
+      </section>
+
+      <section id="schema">
+        <h2>Prompt Markdown Schema</h2>
+        <p>Prompts are saved as flat files with the extension <code>.md</code>. They use a strict JSON-in-Markdown schema enclosed within <code>---</code> delimiters at the top of the file.</p>
+        
+        <div class="code-container">
+          <div class="code-header">
+            <span class="code-lang">qa-triage.md</span>
+            <button class="btn-copy" onclick="copyCode(this)">Copy</button>
+          </div>
+          <pre><code>---
+{
+  "name": "qa-triage",
+  "description": "Evaluates engineering escalation templates for data density and logic gaps.",
+  "variables": {
+    "BatchSize": 10,
+    "TargetTier": "Engineering"
+  }
+}
+---
+You are an expert Support Operations QA Coach. Evaluate these {{BatchSize}} cases for routing to {{TargetTier}}...</code></pre>
+        </div>
+
+        <div class="alert alert-info">
+          <span class="alert-icon">ℹ️</span>
+          <div class="alert-content">
+            <p><strong>Note on Template Variables:</strong> The template variables can be used in the body text wrapped in double braces: <code>{{VariableName}}</code>. The replacement engine is case-insensitive and ignores extra spaces within braces (e.g. <code>{{ VariableName }}</code> is matched correctly).</p>
+            <p><strong>Flat Array Schema Compatibility:</strong> The prompt library also supports simple flat arrays for variables (e.g., <code>"variables": ["BatchSize", "TargetTier"]</code>). The parser automatically reconciles flat arrays by converting them into the key-value structure with empty defaults on the fly.</p>
+          </div>
+        </div>
+
+        <h3>Interactive Variable Routing</h3>
+        <p>When running <code>Invoke-Prompt</code>, any missing variables are queried interactively. The input engine analyzes variables and routes them through three distinct tracks:</p>
+        <ul>
+          <li><strong>Track A (Auto-Harvesting)</strong>: If the variable's default value in the metadata is <code>"@CLIPBOARD"</code>, the script harvests your current clipboard content instantly, bypassing console prompts.</li>
+          <li><strong>Track B (Data Dump Mode)</strong>: If the variable name ends with a block-friendly suffix (<code>_clip</code>, <code>_log</code>, <code>_block</code>, or <code>_lines</code>), the engine prompts you to copy the block to the clipboard and press <code>ENTER</code>. On an empty input, the script automatically pulls the raw text from your clipboard (preserving multi-line formatting).</li>
+          <li><strong>Track C (Standard Inline Mode)</strong>: For standard variables, the script queries you normally. Hitting <code>ENTER</code> on an empty line defaults to the specified default value (or an empty string if none is defined). You can also type <code>@c</code> or <code>@clipboard</code> as the input value to dynamically pull and inject the current clipboard content.</li>
+        </ul>
+      </section>
+
+      <section id="commands">
+        <h2>Command Reference</h2>
+        <p>The script exposes a set of commands and helper functions to manage and execute prompts.</p>
+        
+        <h3 id="ref-get-promptlist-func">Get-PromptList</h3>
+        <p>Retrieves all prompts from the configuration folder and returns their parsed representation.</p>
+        <div class="code-container">
+          <div class="code-header">
+            <span class="code-lang">PowerShell</span>
+          </div>
+          <pre><code>Get-PromptList | Format-Table -Property @{label='Name';expression={$_.Metadata.name}}, @{label='Description';expression={$_.Metadata.description}}</code></pre>
+        </div>
+
+        <h3 id="ref-find-prompt-func">Find-Prompt</h3>
+        <p>Triggers the fuzzy-finding lookup sequence. Automatically switches finders in priority order: <code>fzf</code>, <code>Out-GridView</code>, and CLI list index menu.</p>
+        <div class="code-container">
+          <div class="code-header">
+            <span class="code-lang">PowerShell</span>
+          </div>
+          <pre><code>$selected = Find-Prompt</code></pre>
+        </div>
+
+        <h3>Invoke-Prompt (Alias: pl)</h3>
+        <p>Retrieves a prompt, resolves missing variables, performs token substitution, and copies the clean output to the clipboard. Also acts as the gateway to the prompt creation and editing suite via parameters.</p>
+        
+        <div class="code-container">
+          <div class="code-header">
+            <span class="code-lang">Parameters</span>
+          </div>
+          <pre><code>-Name &lt;String&gt;
+    Optional (ParameterSet: 'Execute'). The identifier matching the "name" field in the metadata or the file basename.
+    If omitted, Find-Prompt is triggered to select a prompt interactively.
+
+-Variables &lt;Hashtable&gt;
+    Optional (ParameterSet: 'Execute'). A dictionary of variable key-value replacements (e.g., @{ Key = 'Val' }).
+    Supports pipeline input.
+
+-New &lt;String&gt;
+    Mandatory (ParameterSet: 'New'). Triggers New-Prompt to create a new markdown prompt stub and open it in the editor.
+
+-Edit
+    Mandatory (ParameterSet: 'Edit'). Triggers Edit-Prompt to select an existing prompt and open it in the editor.</code></pre>
+        </div>
+
+        <h3 id="ref-new-prompt-func">New-Prompt</h3>
+        <p>Creates a new prompt template stub at <code>~/.config/prompts/Name.md</code> and automatically opens it in the system text editor.</p>
+        <div class="code-container">
+          <div class="code-header">
+            <span class="code-lang">PowerShell</span>
+          </div>
+          <pre><code>New-Prompt -Name "git-commit"</code></pre>
+        </div>
+
+        <h3 id="ref-edit-prompt-func">Edit-Prompt</h3>
+        <p>Opens the interactive search panel, then opens the selected prompt file directly in the system text editor.</p>
+        <div class="code-container">
+          <div class="code-header">
+            <span class="code-lang">PowerShell</span>
+          </div>
+          <pre><code>Edit-Prompt</code></pre>
+        </div>
+      </section>
+
+      <section id="troubleshooting">
+        <h2>Troubleshooting</h2>
+        
+        <div class="alert alert-warning">
+          <span class="alert-icon">⚠️</span>
+          <div class="alert-content">
+            <p><strong>Deformed JSON Error:</strong> If you receive a JSON parsing error, verify that the frontmatter block strictly contains a valid JSON string (double quotes are required for strings, no trailing commas).</p>
+          </div>
+        </div>
+
+        <h3>fzf Command Not Found Fallback</h3>
+        <p>If you prefer a keyboard-driven terminal lookup but the script opens <code>Out-GridView</code>, you do not have <code>fzf</code> in your PATH. You can install it on Windows via Winget or Scoop:</p>
+        <div class="code-container">
+          <div class="code-header">
+            <span class="code-lang">PowerShell</span>
+            <button class="btn-copy" onclick="copyCode(this)">Copy</button>
+          </div>
+          <pre><code>winget install junegunn.fzf</code></pre>
+        </div>
+        <p>Once installed, restart your Windows Terminal instance to refresh your profile path, and <code>fzf</code> will be automatically prioritized.</p>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Documentation Footer -->
+  <footer>
+    <div class="footer-content">
+      <span>PowerShell Prompt Library Docs</span>
+      <span>Created for Windows Terminal Quake Mode</span>
+    </div>
+  </footer>
+
+  <!-- Custom JS for Copy Widgets and Navigation Highlights -->
+  <script>
+    // Code Copy Function
+    function copyCode(btn) {
+      const container = btn.closest('.code-container');
+      const code = container.querySelector('code').innerText;
+      
+      navigator.clipboard.writeText(code).then(() => {
+        btn.innerText = 'Copied!';
+        btn.classList.add('copied');
+        
+        setTimeout(() => {
+          btn.innerText = 'Copy';
+          btn.classList.remove('copied');
+        }, 2000);
+      }).catch(err => {
+        console.error('Failed to copy text: ', err);
+      });
+    }
+
+    // Interactive Navigation Highlight (Scroll-Spy)
+    const sections = document.querySelectorAll('section');
+    const navLinks = document.querySelectorAll('aside ul.sidebar-menu a');
+
+    window.addEventListener('scroll', () => {
+      let current = '';
+      sections.forEach(section => {
+        const sectionTop = section.offsetTop;
+        const sectionHeight = section.clientHeight;
+        if (pageYOffset >= (sectionTop - 150)) {
+          current = section.getAttribute('id');
+        }
+      });
+
+      navLinks.forEach(link => {
+        link.classList.remove('active');
+        if (link.getAttribute('href').slice(1) === current) {
+          link.classList.add('active');
+        }
+      });
+    });
+  </script>
+</body>
+</html>
