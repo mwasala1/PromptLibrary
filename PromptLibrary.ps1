@@ -7,7 +7,7 @@
     and programmatically injects variables before copying the final clean string to the clipboard.
 .EXAMPLE
     . .\PromptLibrary.ps1
-    p -Name qa-triage -Variables @{ BatchSize = 10; TargetTier = 'Engineering' }
+    pl -Name qa-triage -Variables @{ BatchSize = 10; TargetTier = 'Engineering' }
 #>
 
 # Initialize ANSI coloring fallback if running on older PowerShell versions without $PSStyle
@@ -494,7 +494,7 @@ function Invoke-Prompt {
 # -----------------------------------------------------------------------------
 # 5. Short Shell Alias & Argument Completer Export
 # -----------------------------------------------------------------------------
-# Export single-character alias 'p' pointing directly to 'Invoke-Prompt'
+# Export short shell alias 'pl' pointing directly to 'Invoke-Prompt'
 # Set -Force to overwrite any existing alias in the user's active session.
 Set-Alias -Name pl -Value Invoke-Prompt -Force -Option AllScope
 
@@ -508,7 +508,12 @@ if (Get-Command Register-ArgumentCompleter -ErrorAction SilentlyContinue) {
             foreach ($file in $files) {
                 $name = $file.BaseName
                 if ($name -like "$wordToComplete*") {
-                    [System.Management.Automation.CompletionResult]::new($name, $name, [System.Management.Automation.CompletionResultType]::ParameterValue, $name)
+                    $completionText = if ($name -match '[^a-zA-Z0-9_\-]') { 
+                        "'$($name.Replace("'", "''"))'" 
+                    } else { 
+                        $name 
+                    }
+                    [System.Management.Automation.CompletionResult]::new($completionText, $name, [System.Management.Automation.CompletionResultType]::ParameterValue, $name)
                 }
             }
         }
